@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DZ Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <div class="logo">🛍️ DZ Shop</div>
+    <div class="header-badges">
+      <span class="badge"><i class="fas fa-truck"></i> توصيل لكل الولايات</span>
+      <span class="badge"><i class="fas fa-shield-alt"></i> دفع عند الاستلام</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <p class="hero-eyebrow">🇩🇿 منتجات مختارة بعناية</p>
+    <h1 class="hero-title">أناقتك تبدأ من هنا<br /><span>وادفعي عند الاستلام</span></h1>
+    <p class="hero-sub">توصيل سريع لكل ولايات الجزائر الـ 58</p>
+  </div>
+</section>
+
+<section class="products-section">
+  <div class="container">
+    <h2 class="section-title">منتجاتنا</h2>
+
+    <div class="loader" id="productsLoader">
+      <div class="spinner"></div>
+      <p>جاري تحميل المنتجات...</p>
+    </div>
+
+    <div class="error-msg hidden" id="productsError">
+      <i class="fas fa-exclamation-circle"></i>
+      <p>تعذر تحميل المنتجات</p>
+      <button onclick="loadProducts()">إعادة المحاولة</button>
+    </div>
+
+    <div class="products-grid hidden" id="productsGrid"></div>
+  </div>
+</section>
+
+<!-- نافذة الطلب -->
+<div class="modal-overlay hidden" id="orderModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOrderModal()">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="modal-header">
+      <h2>🛒 تفاصيل الطلب</h2>
+      <div class="order-product-info" id="orderProductInfo"></div>
+    </div>
+
+    <div class="modal-body">
+      <form id="orderForm" novalidate>
+
+        <fieldset class="form-section">
+          <legend><i class="fas fa-user"></i> معلوماتك</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label>الاسم الكامل *</label>
+              <input type="text" id="customerName" placeholder="مثال: فاطمة بن علي" />
+              <span class="field-error" id="nameError"></span>
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف *</label>
+              <input type="tel" id="customerPhone" placeholder="05xxxxxxxx" />
+              <span class="field-error" id="phoneError"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><i class="fas fa-map-marker-alt"></i> عنوان التوصيل</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label>الولاية *</label>
+              <select id="wilaya">
+                <option value="">-- اختر الولاية --</option>
+              </select>
+              <span class="field-error" id="wilayaError"></span>
+            </div>
+            <div class="form-group">
+              <label>البلدية *</label>
+              <select id="commune">
+  <option value="">-- اختر البلدية --</option>
+</select>
+              <span class="field-error" id="communeError"></span>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label>العنوان التفصيلي *</label>
+            <input type="text" id="address" placeholder="الحي، الشارع، رقم المنزل..." />
+            <span class="field-error" id="addressError"></span>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><i class="fas fa-box"></i> تفاصيل المنتج</legend>
+
+          <div class="form-row">
+            <div class="form-group" id="colorGroup">
+              <label>اللون *</label>
+              <div class="color-options" id="colorOptions"></div>
+              <span class="field-error" id="colorError"></span>
+            </div>
+            <div class="form-group" id="sizeGroup">
+              <label>المقاس *</label>
+              <div class="size-options" id="sizeOptions"></div>
+              <span class="field-error" id="sizeError"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>الكمية</label>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" onclick="changeQty(-1)">
+                <i class="fas fa-minus"></i>
+              </button>
+              <span id="qtyDisplay">1</span>
+              <button type="button" class="qty-btn" onclick="changeQty(1)">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="price-summary">
+          <div class="price-row">
+            <span>سعر المنتج</span>
+            <span id="summaryProductPrice">--</span>
+          </div>
+          <div class="price-row">
+            <span>🚚 سعر التوصيل</span>
+            <span id="summaryDeliveryPrice">اختر الولاية</span>
+          </div>
+          <div class="price-row total">
+            <span>المجموع النهائي</span>
+            <span id="summaryTotal">--</span>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <i class="fas fa-paper-plane"></i>
+          اطلبي الآن 💝
+        </button>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة النجاح -->
+<div class="modal-overlay hidden" id="successModal">
+  <div class="modal success-modal">
+    <div class="success-icon">✅</div>
+    <h2>تم استلام طلبك! 🎉</h2>
+    <p>سنتصل بك خلال 24 ساعة لتأكيد الطلب</p>
+    <button class="submit-btn" onclick="closeSuccessModal()">العودة للتسوق</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>© 2025 DZ Shop | دفع عند الاستلام | توصيل لكل الجزائر 🇩🇿</p>
+</footer>
+
+<script>
+   window.API_URL = "https://dz-shop-backend.onrender.com";
+</script>
+<script src="script.js"></script>
+</body>
+</html>
+
+
